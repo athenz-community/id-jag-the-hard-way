@@ -45,6 +45,9 @@ test("builds a zts-svccert request for the Hub-generated service key", () => {
     "-service",
     "runtime",
   ])
+  assert.ok(args.includes("-spiffe-svid"))
+  assert.equal(args[args.indexOf("-instance") + 1], environment.POD_NAME)
+  assert.equal(args[args.indexOf("-dns-domain") + 1], "zts.athenz.cloud")
   assert.equal(args[args.indexOf("-key-version") + 1], "idthw-hub-generated")
   assert.equal(args[args.indexOf("-cacert") + 1], "/var/run/athenz/ca.crt")
 })

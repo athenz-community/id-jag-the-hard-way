@@ -89,8 +89,8 @@ case "$component" in
     node_http 8080 /healthz 200
     ;;
   mcp-runtime-proxy)
-    # This copied Go executable must run on the advertised architecture too.
-    docker run --rm --network none --platform "$platform" --entrypoint zts-svccert "$image" -version
+    # Check that the CLI on this architecture supports the service identity request.
+    docker run --rm --network none --platform "$platform" --entrypoint zts-svccert "$image" -spiffe-svid -version
     start -e ATHENZ_EXPECTED_AUDIENCE=mcp -e ATHENZ_REQUIRED_SCOPE=mcp:role.mcp-accessor \
       -e ATHENZ_JWKS_URL=http://127.0.0.1:9/keys -e ATHENZ_JWKS_ALLOW_INSECURE_HTTP=true
     node_http 8082 /healthz 200

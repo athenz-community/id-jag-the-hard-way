@@ -1,4 +1,4 @@
-FROM ghcr.io/ctyano/athenz-cli:latest AS athenz-cli
+FROM athenz/athenz-cli-util:1.12.53 AS athenz-cli
 FROM node:22-alpine
 
 WORKDIR /app

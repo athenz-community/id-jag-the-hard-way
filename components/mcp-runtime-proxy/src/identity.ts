@@ -166,6 +166,7 @@ export function serviceCertificateCommandArguments(
     "-zts", config.ztsUrl.toString().replace(/\/$/, ""),
     "-domain", config.serviceDomain,
     "-service", config.serviceName,
+    "-spiffe-svid",
     "-provider", "sys.auth.zts",
     "-instance", config.instanceId,
     "-dns-domain", config.dnsDomain,

@@ -146,6 +146,24 @@ class SvccertHostnameTests(unittest.TestCase):
         self.assertEqual(1, args.count(flag))
         self.assertEqual(value, args[args.index(flag) + 1])
 
+    def test_fetch_cert_requests_a_single_spiffe_uri_with_an_instance_id(self):
+        result, calls = self.request()
+        self.assertEqual(0, result.returncode, result.stderr)
+        args = self.cli_arguments(calls)
+        self.assertIn("-spiffe-svid", args)
+        self.assertIn("-instance", args)
+        self.assert_option(args, "-provider", "sys.auth.zts")
+        self.assert_option(args, "-dns-domain", "zts.athenz.cloud")
+
+    def test_fetch_cert_reports_an_unsupported_svid_flag(self):
+        diagnostic = "flag provided but not defined: -spiffe-svid\n"
+        self.responses["kubectl"] = {"stdout": "", "stderr": diagnostic, "status": 2}
+        result, calls = self.request()
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(diagnostic, result.stderr)
+        self.assertIn("-spiffe-svid", self.cli_arguments(calls))
+        self.assertFalse((self.root / "keys/idjag-learner.crt").exists())
+
     def test_baseline_request_preserves_provider_and_omits_hostname(self):
         result, calls = self.run_command(research_command("baseline-request"))
         self.assertEqual(0, result.returncode, result.stderr)

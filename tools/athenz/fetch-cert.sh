@@ -91,6 +91,7 @@ while [ "${attempt}" -le "${max_attempts}" ]; do
   if kubectl exec -i deploy/athenz-cli -n athenz -- sh -c "
     echo '${b64_key}' | base64 -d > /tmp/${service}.key && \
     zts-svccert \
+      -spiffe-svid \
       -domain ${domain} \
       -service ${service} \
       -private-key /tmp/${service}.key \
@@ -99,7 +100,7 @@ while [ "${attempt}" -le "${max_attempts}" ]; do
       -dns-domain ${dns_domain} \
       -provider sys.auth.zts \
       -instance \$(date +%s) \
-      -cert-file /tmp/${service}.crt > /dev/null 2>&1 && \
+      -cert-file /tmp/${service}.crt >&2 && \
     cat /tmp/${service}.crt && \
     rm -f /tmp/${service}.key /tmp/${service}.crt
   " > "${tmp_cert_file}" && [ -s "${tmp_cert_file}" ]; then
